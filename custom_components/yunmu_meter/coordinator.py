@@ -9,6 +9,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from bleak import BleakScanner
 from bleak.exc import BleakError
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
@@ -28,6 +29,7 @@ from .const import (
     MANUAL_READ_COOLDOWN_SECONDS,
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
+    RETRY_AFTER_SECONDS,
     STALE_AFTER_SECONDS,
     STORAGE_VERSION,
 )
@@ -209,15 +211,32 @@ class YunmuCoordinator(DataUpdateCoordinator[MeterReading | None]):
         )
         _LOGGER.info("Detected and saved XOR key for %s", self.address)
 
-    async def _async_get_device(self):
-        for _ in range(6):
-            device = bluetooth.async_ble_device_from_address(
-                self.hass, self.address, connectable=True
+    async def _async_local_scan(self):
+        """Fallback active scan on the local adapter when HA has no fresh device."""
+        try:
+            return await BleakScanner.find_device_by_address(
+                self.address, timeout=12.0
             )
+        except (BleakError, OSError, TimeoutError) as err:
+            _LOGGER.debug("Local scan failed for %s: %s", self.kind, err)
+            return None
+
+    async def _async_get_device(self, *, prefer_local_scan: bool):
+        if prefer_local_scan:
+            device = await self._async_local_scan()
             if device is not None:
                 return device
+        for _ in range(6):
+            if bluetooth.async_scanner_devices_by_address(
+                self.hass, self.address, connectable=True
+            ):
+                device = bluetooth.async_ble_device_from_address(
+                    self.hass, self.address, connectable=True
+                )
+                if device is not None:
+                    return device
             await asyncio.sleep(1)
-        return None
+        return await self._async_local_scan()
 
     async def _async_update_data(self) -> MeterReading | None:
         lock: asyncio.Lock = self.hass.data.setdefault(DOMAIN, {}).setdefault(
@@ -242,7 +261,7 @@ class YunmuCoordinator(DataUpdateCoordinator[MeterReading | None]):
                             "continuing with adapter defaults",
                             status,
                         )
-                device = await self._async_get_device()
+                device = await self._async_get_device(prefer_local_scan=attempt > 1)
                 if device is None:
                     raise MeterTransportError(
                         "not seen by a connectable Bluetooth adapter"
@@ -295,7 +314,8 @@ class YunmuCoordinator(DataUpdateCoordinator[MeterReading | None]):
         await self._async_save_state()
         detail = errors[-1] if errors else "unknown error"
         raise UpdateFailed(
-            f"Could not read {self.kind} meter {self.address}: {detail}"
+            f"Could not read {self.kind} meter {self.address}: {detail}",
+            retry_after=RETRY_AFTER_SECONDS,
         )
 
     async def async_manual_read(self) -> None:
