@@ -1,0 +1,85 @@
+{
+  "title": "云木 BLE 抄表",
+  "config": {
+    "step": {
+      "user": {
+        "title": "添加云木 BLE 表计",
+        "description": "输入表计的蓝牙 MAC 地址并选择表类型。XOR 密钥可选：留空时会先尝试已知密钥，再自动逐个扫描。",
+        "data": {
+          "address": "蓝牙 MAC 地址",
+          "kind": "表类型",
+          "tx_key": "XOR 密钥（可选，例如 0x0E）"
+        }
+      },
+      "discovered": {
+        "title": "确认云木 BLE 表计",
+        "description": "发现 {name}（{address}）。请选择表类型（电表或水表），也可填写它的 XOR 密钥。",
+        "data": {
+          "kind": "表类型",
+          "tx_key": "XOR 密钥（可选，例如 0x0E）"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "请输入有效的蓝牙 MAC 地址。",
+      "invalid_key": "请输入 0x00 到 0xFF 之间的密钥，例如 0x0E。"
+    },
+    "abort": {
+      "already_configured": "该表计已配置。",
+      "unsupported_device": "不支持该蓝牙设备。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "云木表计选项",
+        "description": "自动抄表间隔（分钟，5–120）。单价请在设备页面的数字实体中修改。",
+        "data": {
+          "poll_interval": "自动抄表间隔（分钟）"
+        }
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "power": "电表（kWh）",
+        "water": "水表（m³）"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "remaining": {
+        "name": "剩余"
+      },
+      "total": {
+        "name": "累计"
+      },
+      "balance": {
+        "name": "估算余额"
+      },
+      "last_read": {
+        "name": "最后抄表"
+      },
+      "status": {
+        "name": "状态",
+        "state": {
+          "ok": "正常",
+          "failed": "失败",
+          "pending": "等待首次读取"
+        }
+      }
+    },
+    "number": {
+      "unit_price": {
+        "name": "单价"
+      }
+    },
+    "button": {
+      "read_now": {
+        "name": "立即抄表"
+      }
+    }
+  }
+}

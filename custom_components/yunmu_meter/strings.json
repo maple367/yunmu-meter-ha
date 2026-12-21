@@ -1,0 +1,85 @@
+{
+  "title": "Yunmu BLE Meter",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Yunmu BLE meter",
+        "description": "Enter the meter's Bluetooth MAC address and meter type. The XOR key is optional: leave it empty to try known keys and then sweep automatically.",
+        "data": {
+          "address": "Bluetooth MAC address",
+          "kind": "Meter type",
+          "tx_key": "XOR key (optional, e.g. 0x0E)"
+        }
+      },
+      "discovered": {
+        "title": "Confirm Yunmu BLE meter",
+        "description": "Discovered {name} ({address}). Choose the meter type (electricity or water) and optionally enter its XOR key.",
+        "data": {
+          "kind": "Meter type",
+          "tx_key": "XOR key (optional, e.g. 0x0E)"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Enter a valid Bluetooth MAC address.",
+      "invalid_key": "Enter a key from 0x00 to 0xFF, for example 0x0E."
+    },
+    "abort": {
+      "already_configured": "This meter is already configured.",
+      "unsupported_device": "This Bluetooth device is not supported."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Yunmu meter options",
+        "description": "Automatic polling interval in minutes (5–120). Edit the unit price with the number entity on the device page.",
+        "data": {
+          "poll_interval": "Polling interval (minutes)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "power": "Electricity meter (kWh)",
+        "water": "Water meter (m³)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "remaining": {
+        "name": "Remaining"
+      },
+      "total": {
+        "name": "Total"
+      },
+      "balance": {
+        "name": "Estimated balance"
+      },
+      "last_read": {
+        "name": "Last successful read"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "failed": "Failed",
+          "pending": "Waiting for first read"
+        }
+      }
+    },
+    "number": {
+      "unit_price": {
+        "name": "Unit price"
+      }
+    },
+    "button": {
+      "read_now": {
+        "name": "Read now"
+      }
+    }
+  }
+}

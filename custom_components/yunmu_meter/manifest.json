@@ -1,0 +1,23 @@
+{
+  "domain": "yunmu_meter",
+  "name": "Yunmu BLE Meter",
+  "version": "1.0.0",
+  "documentation": "https://github.com/maple367/yunmu-meter-ha",
+  "issue_tracker": "https://github.com/maple367/yunmu-meter-ha/issues",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "requirements": [],
+  "bluetooth": [
+    {
+      "local_name": "YUNM*",
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@maple367"
+  ]
+}
